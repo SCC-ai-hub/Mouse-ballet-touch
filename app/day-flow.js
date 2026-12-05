@@ -149,7 +149,6 @@
    }catch(error){
     if(token!==navigationToken)return;
     console.error('Next scene preparation failed',error);
-    const message=document.createElement('span');message.className='day-load-error';message.setAttribute('role','status');message.textContent=document.documentElement.lang==='en'?'Try again':'Réessaie';scene.append(message);
    }finally{
     if(token===navigationToken&&!leaving){navigating=false;next.disabled=false;next.removeAttribute('aria-busy');next.classList.remove('is-loading');}
    }

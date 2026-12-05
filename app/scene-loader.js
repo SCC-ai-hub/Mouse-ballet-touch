@@ -5,7 +5,7 @@
  const root=document.documentElement;
  root.classList.add('scene-loading');
  const style=document.createElement('style');
- style.textContent=`html.scene-loading{background:#eee9df}html.scene-loading body{background:#eee9df!important}html.scene-loading #app{visibility:hidden!important;pointer-events:none!important}.scene-load-screen{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;justify-items:center;gap:22px;background:#eee9df;color:#59406e;font:22px/1.4 Arial,sans-serif}.scene-load-screen[hidden]{display:none}.scene-load-spinner{width:48px;height:48px;border:3px solid #d5cbdc;border-top-color:#77638d;border-radius:50%;animation:scene-loading-spin 1s linear infinite}.scene-load-screen button{padding:14px 28px;border:1px solid #77638d;border-radius:28px;background:#563776;color:#f4ead7;font:inherit}@keyframes scene-loading-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.scene-load-spinner{animation:none}}`;
+ style.textContent=`html.scene-loading{background:#eee9df}html.scene-loading body{background:#eee9df!important}html.scene-loading #app{visibility:hidden!important;pointer-events:none!important}.scene-load-screen{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;justify-items:center;gap:22px;background:#eee9df;color:#59406e;font:22px/1.4 Arial,sans-serif}.scene-load-screen[hidden]{display:none}.scene-load-spinner{width:48px;height:48px;border:3px solid #d5cbdc;border-top-color:#77638d;border-radius:50%;animation:scene-loading-spin 1s linear infinite}@keyframes scene-loading-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.scene-load-spinner{animation:none}}`;
  document.head.append(style);
  const common=['touch-hand.svg'];
  const images={
@@ -19,23 +19,47 @@
  const imageJobs=new Map(),pageJobs=new Map(),retainedImages=new Map();
  const file=url=>new URL(url,location.href).pathname.split('/').pop();
  const lang=()=>{try{return localStorage.getItem('clock-reading-language')==='en'?'en':'fr';}catch{return 'fr';}};
- function deadline(promise,ms=30000){
+ function deadline(promise,ms=90000){
   let timer;
   return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Scene load timed out')),ms);})]).finally(()=>clearTimeout(timer));
+ }
+ function retryPause(attempt){
+  return new Promise(resolve=>{
+   const resume=()=>{clearTimeout(timer);window.removeEventListener('online',resume);resolve();};
+   const timer=setTimeout(resume,Math.min(1000*2**Math.min(attempt,3),8000));
+   window.addEventListener('online',resume,{once:true});
+  });
+ }
+ async function retry(task){
+  for(let attempt=0;;attempt++){
+   try{return await task(attempt);}catch(error){
+    console.warn('Scene resource unavailable; retrying automatically',error);
+    await retryPause(attempt);
+   }
+  }
  }
  function imageReady(src){
   const url=new URL(src,location.href).href;
   if(imageJobs.has(url))return imageJobs.get(url);
-  const img=new Image();img.decoding='async';
-  const job=deadline(new Promise((resolve,reject)=>{
-   img.onload=async()=>{try{await img.decode();retainedImages.set(url,img);resolve();}catch(e){reject(e);}};
-   img.onerror=()=>reject(new Error(`Image unavailable: ${url}`));img.src=url;
-  })).catch(error=>{imageJobs.delete(url);throw error;});
+  const job=retry(async attempt=>{
+   const img=new Image();img.decoding='async';
+   const requested=new URL(url);
+   // Avoid reusing a cached error response after a temporary CDN/network failure.
+   if(attempt&&requested.protocol!=='file:')requested.searchParams.set('clock-retry',String(attempt));
+   try{
+    await deadline(new Promise((resolve,reject)=>{
+     img.onload=resolve;img.onerror=()=>reject(new Error(`Image unavailable: ${url}`));img.src=requested.href;
+    }));
+    await deadline(img.decode());retainedImages.set(url,img);return img;
+   }finally{img.onload=null;img.onerror=null;}
+  });
   imageJobs.set(url,job);return job;
  }
- async function checkedFetch(url){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
-  try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error(`Resource unavailable: ${url}`);return await response.text();}finally{clearTimeout(timer);}
+ function checkedFetch(url){
+  return retry(async attempt=>{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+   try{const response=await fetch(url,{signal:controller.signal,cache:attempt?'reload':'default'});if(!response.ok)throw new Error(`Resource unavailable: ${url}`);return await response.text();}finally{clearTimeout(timer);}
+  });
  }
  function preload(url){
   const key=file(url);
@@ -49,31 +73,35 @@
   pageJobs.set(key,job);return job;
  }
  let screen;
- function loadScreen(error=false){
+ function loadScreen(){
   if(!screen){screen=document.createElement('div');screen.className='scene-load-screen';document.body.append(screen);}
   screen.hidden=false;
   screen.replaceChildren();
-  if(!error){const spinner=document.createElement('div');spinner.className='scene-load-spinner';spinner.setAttribute('role','status');spinner.setAttribute('aria-label',lang()==='en'?'Loading':'Chargement');screen.append(spinner);}
-  else{const button=document.createElement('button');button.textContent=lang()==='en'?'Try again':'Réessayer';button.addEventListener('click',showWhenReady,{once:true});screen.append(button);}
+  const spinner=document.createElement('div');spinner.className='scene-load-spinner';spinner.setAttribute('role','status');spinner.setAttribute('aria-label',lang()==='en'?'Loading':'Chargement');screen.append(spinner);
  }
  async function decodeDOM(){
   // Includes layers inserted by day-flow and the currently selected hint.
-  await Promise.all([...document.images].filter(img=>img.getAttribute('src')).map(img=>imageReady(img.currentSrc||img.src)));
-  for(const img of document.images)if(img.getAttribute('src')&&img.complete&&!img.naturalWidth)img.src=img.src;
-  await Promise.all([...document.images].filter(img=>img.getAttribute('src')).map(img=>img.decode()));
+  await Promise.all([...document.images].filter(img=>img.getAttribute('src')).map(async img=>{
+   const prepared=await imageReady(img.currentSrc||img.src);
+   if(img.complete&&!img.naturalWidth)img.src=prepared.src;
+   try{await deadline(img.decode());}catch{
+    // A successful warm-up does not repair an <img> whose own request failed.
+    img.src=prepared.src;await deadline(img.decode());
+   }
+  }));
   // SVG <image> elements (morning's clipped sample) share the same decoder cache.
   await Promise.all([...document.querySelectorAll('svg image')].map(img=>imageReady(img.getAttribute('href'))));
  }
  async function showWhenReady(){
   root.classList.add('scene-loading');document.querySelector('#app')?.setAttribute('inert','');loadScreen();
-  try{
+  await retry(async()=>{
    const key=file(location.href);
    await Promise.all([...[...common,...(images[key]||[])].map(src=>imageReady(`assets/${src}`)),deadline(document.fonts.ready)]);
    await decodeDOM();
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    document.querySelector('#app')?.removeAttribute('inert');root.classList.remove('scene-loading');screen.hidden=true;
-   window.dispatchEvent(new Event('clock-scene-ready'));
-  }catch(error){console.error('Scene preparation failed',error);loadScreen(true);}
+  });
+  window.dispatchEvent(new Event('clock-scene-ready'));
  }
  window.ClockSceneLoader=Object.freeze({preload});
  document.addEventListener('DOMContentLoaded',showWhenReady,{once:true});
