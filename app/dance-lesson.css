@@ -1,0 +1,37 @@
+.lesson-scene .pose-edit{mask-image:linear-gradient(90deg,transparent 5%,#000 7%,#000 39%,transparent 41%),linear-gradient(transparent 41%,#000 43%,#000 79%,transparent 81%);mask-composite:intersect}
+.lesson-scene .puzzle-tile{z-index:5}
+.wrong-mark{display:none;position:absolute;inset:15%;width:70%;height:70%;fill:none;stroke:#ff636e;stroke-width:11;stroke-linecap:round;pointer-events:none}
+.puzzle-tile.is-wrong>:not(.wrong-mark){visibility:hidden}
+.puzzle-tile.is-wrong>.wrong-mark{display:block}
+.lesson-scene .question{height:28%;font-size:57.6px;top:1%}
+.pose-symbol{position:absolute;left:6%;bottom:3%;width:88%;height:72%;object-fit:contain;pointer-events:none}
+.lesson-scene .invitation-hand{left:66%;top:62%}
+.lesson-scene .touch-ripple{left:74%;top:60%}
+.lesson-target{position:absolute;border:0;background:transparent;padding:0;border-radius:30%;z-index:3;min-width:44px;min-height:44px}
+/* Disjoint body zones: arm and foot extensions use the same pupil ID. Coordinates use the square art, not the cropped viewport. */
+.lesson-target.purple{left:12%;top:47%;width:17%;height:32%}
+.lesson-target.purple-arm{left:7%;top:53%;width:5%;height:6%}
+.lesson-target.purple-foot{left:29%;top:65%;width:4%;height:8%}
+.lesson-target.white{left:29%;top:45%;width:11%;height:20%}
+.lesson-target.white-body{left:33%;top:65%;width:7%;height:10%}
+.lesson-target.pupil-three{left:40%;top:47%;width:9%;height:24%}
+.lesson-target.pupil-four{left:49%;top:48%;width:13%;height:22%}
+.lesson-target{transform:translateY(0)}
+.lesson-art{position:absolute;inset:0 auto auto 0;width:100%;aspect-ratio:1;pointer-events:none}
+.lesson-target{pointer-events:auto}
+.mouse-reaction{opacity:0;filter:brightness(1.16) saturate(1.05);pointer-events:none}
+.reaction--purple{mask-image:radial-gradient(ellipse 17% 21% at 21% 60%,#000 55%,transparent 100%)}
+.reaction--white{mask-image:radial-gradient(ellipse 6.5% 16% at 35% 60%,#000 55%,transparent 100%)}
+.mouse-reaction.found{animation:mouse-found 1.15s ease-in-out}
+.mouse-reaction.guidance{animation:mouse-guide 2s ease-in-out}
+.lesson-panel{padding-top:8%;gap:23px}
+.lesson-copy{display:flex;flex-direction:column;justify-content:center}
+.lesson-scene .morning-clock{top:5%}
+.fourth-pose-edit{mask-image:linear-gradient(90deg,transparent 47.8%,#000 49%,#000 60%,transparent 62%),linear-gradient(transparent 45%,#000 47%,#000 71%,transparent 73%);mask-composite:intersect}
+.reaction--three{mask-image:radial-gradient(ellipse 4.7% 13% at 44% 59%,#000 55%,transparent 100%)}
+.reaction--four{mask-image:radial-gradient(ellipse 6% 14% at 54% 59%,#000 55%,transparent 100%)}
+.lesson-copy h1,.lesson-copy h2{font:400 1.55em/1.1 Georgia,serif;margin:0 0 .65em;color:#3c3240}
+.lesson-scene .collected{font-size:19.2px}
+@keyframes mouse-found{0%,100%{opacity:0}25%,65%{opacity:1;filter:brightness(1.2) saturate(1.08)}}
+@keyframes mouse-guide{0%,100%{opacity:0}40%,65%{opacity:1;filter:brightness(1.24)}}
+@media(prefers-reduced-motion:reduce){.mouse-reaction.found,.mouse-reaction.guidance{animation:none;opacity:1}}

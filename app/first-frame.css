@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+:root{font-family:Arial,sans-serif;color:#302b29;background:#171411;--paper:#eee9df;--purple:#563776}
+html,body,#app{margin:0;width:100%;height:100%;overflow:hidden}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #68428f;outline-offset:5px}
+[hidden]{display:none!important}
+.review-screen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1920px;height:1080px;display:grid;grid-template-columns:58.3% 41.7%;overflow:hidden;background:var(--paper)}
+.illustration{position:relative;overflow:clip;isolation:isolate;background:#614b45}
+.room-original,.scene-layer{position:absolute;top:0;left:0;width:100%;height:auto;max-width:none;user-select:none;pointer-events:none}
+/* The original room remains the base; alternate drawings are limited to these regions. */
+.floor-cleanup{mask-image:radial-gradient(ellipse 11% 8% at 67% 80%,#000 77%,transparent 100%)}
+.stockings-cleanup{mask-image:radial-gradient(ellipse 13% 16% at 51% 76%,#000 83%,transparent 100%);transition:opacity 1s ease-in-out}
+.art--trunk{mask-image:radial-gradient(ellipse 11% 11% at 23% 65%,#000 77%,transparent 100%)}
+.art--bookcase{mask-image:radial-gradient(ellipse 11% 11% at 95% 27%,#000 77%,transparent 100%)}
+.shrug-character{mask-image:radial-gradient(ellipse 26% 27% at 49% 47%,#000 86%,transparent 100%);opacity:1;transition:opacity 1s ease-in-out}
+.final-character{mask-image:radial-gradient(ellipse 26% 36% at 49% 56%,#000 87%,transparent 100%);opacity:0;transition:opacity 1s ease-in-out}
+.hidden-slipper{opacity:1;transition:opacity 1s ease-in-out}
+.hidden-slipper.is-removed,.holding-slipper .shrug-character,.search-complete .stockings-cleanup{opacity:0}
+.search-complete .final-character{opacity:1}
+.morning-clock{position:absolute;left:2.4%;top:2.3%;width:21%;height:auto;filter:drop-shadow(0 3px 4px #0002)}
+/* Clock axis: 2.4% + 21% / 2 = 12.9%. Tile: 4.5% + 16.8% / 2 = 12.9%. */
+.puzzle-tile{position:absolute;left:4.5%;bottom:4%;width:16.8%;aspect-ratio:1;border:2px solid #f4edddc9;border-radius:20%;background:var(--purple);box-shadow:0 6px 18px #24111d45;display:block;padding:0;isolation:isolate}
+.question{position:absolute;top:0;left:0;right:0;height:47%;color:#f4ead7;font-family:Georgia,serif;font-size:76.8px;line-height:1;text-align:center}
+.slipper-symbol{position:absolute;width:90%;height:68%;left:5%;bottom:0;object-fit:contain;pointer-events:none}
+.invitation-hand{position:absolute;width:43%;height:55%;left:53%;top:53%;z-index:3;filter:drop-shadow(0 2px 3px #281224b3);pointer-events:none;transform-origin:35% 20%;animation:hand-invitation 2.5s linear infinite}
+.touch-ripple{position:absolute;width:16%;aspect-ratio:1;border:2px solid #fff9;border-radius:50%;left:61%;top:51%;pointer-events:none;animation:tap-ripple 2.5s linear infinite}
+.puzzle-tile.touched .invitation-hand,.puzzle-tile.touched .touch-ripple{display:none}
+.collected{position:absolute;right:-8%;top:-8%;font-size:21.12px;background:#eee9df;color:#57366e;border-radius:20px;line-height:1;padding:6px 9px}
+.collected:empty{display:none}
+.shoe-target{position:absolute;background:transparent;border:0;padding:0;border-radius:35%;min-width:44px;min-height:44px}
+.shoe-target.trunk{left:16.5%;top:59.5%;width:12%;height:13%}
+.shoe-target.bookcase{left:89%;top:22%;width:11%;height:12%}
+.adult-panel{padding:5.5% 7% 3.8%;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--paper);gap:24.96px}
+.written-time{position:relative;display:grid;place-items:center;align-self:center;width:min(100%,430px);aspect-ratio:380/88;flex-shrink:0;color:#59406e;font:400 35.52px/1.1 Georgia,serif;letter-spacing:.035em}
+.written-time svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.written-time span{position:relative}
+.question.is-complete{color:#74d984;font-family:'Segoe UI',Arial,sans-serif;font-weight:600}
+/* One quiet completion mark for every current scene, preserving its counter. */
+.review-screen .illustration .puzzle-tile:has(.question.is-complete)>:not(.question):not(.collected){display:none}
+.review-screen .illustration .puzzle-tile .question.is-complete{top:0;height:100%;display:grid;place-items:center;font-size:95px;line-height:1;color:#74d984}
+.adult-copy{--copy-font:20px;font-size:var(--copy-font);line-height:1.38;flex:1;min-height:0;min-width:0;overflow:hidden}
+.adult-copy h1{font:400 1.65em/1.1 Georgia,serif;margin:0 0 .55em;color:#3c3240}
+.adult-copy h2{font:400 1.14em/1.2 Georgia,serif;margin:0 0 .6em;color:#3c3240}
+.adult-copy p{font-size:1em;font-weight:400;line-height:1.38;margin:0;color:#3b3532}
+.adult-copy p+p{margin-top:.65em}
+.historical-copy{margin-top:1.05em;padding-top:1em;border-top:1px solid #c9bfb7}
+.reading-tools{display:flex;align-items:center;gap:18px;flex-shrink:0;min-height:72px}
+.language-switch{display:flex;gap:3px;border:1px solid #51474d;border-radius:40px;padding:5px;width:max-content}
+.language-switch button{border:1px solid transparent;border-radius:50%;background:none;color:#302b29;width:51.84px;height:51.84px;font-size:20px;padding:0}
+.language-switch button[aria-pressed=true]{border-color:#51474d}
+.reset-button{margin-left:auto;display:grid;place-items:center;border:1px solid #7e7474;color:#51474d;border-radius:50%;width:56px;height:56px;background:transparent;font:400 34px/1 Georgia,serif}
+/* Visible for 1 second, shrinking to zero opacity, then hidden for exactly 1.5 seconds. */
+@keyframes hand-invitation{0%{opacity:0;transform:scale(1.1)}8%{opacity:1;transform:scale(1.1)}32%{opacity:1;transform:scale(.88)}40%,100%{opacity:0;transform:scale(.68)}}
+@keyframes tap-ripple{0%,12%,40%,100%{opacity:0;transform:scale(.6)}22%{opacity:.9;transform:scale(1)}36%{opacity:0;transform:scale(1.6)}}
+@media(prefers-reduced-motion:reduce){.invitation-hand,.touch-ripple{animation:none}.touch-ripple{display:none}.scene-layer{transition:none}}

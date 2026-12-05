@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Rehearsal found flowers preview</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style>
+<iframe src="../app/rehearsal.html"></iframe>
+<script>
+document.querySelector('iframe').onload=()=>{
+ const w=document.querySelector('iframe').contentWindow;
+ const order=['blue','red','purple'];
+ w.eval(`sequence=${JSON.stringify(order)}`);w.showSample();
+ const language=new URLSearchParams(location.search).get('lang')==='en'?'en':'fr';w.setLanguage(language);
+ w.document.querySelector(`[data-color=${order[0]}]`).click();
+ setTimeout(()=>w.document.querySelector(`[data-color=${order[1]}]`).click(),1150);
+ setTimeout(()=>w.document.querySelector(`[data-color=${order[2]}]`).click(),2300);
+ setTimeout(()=>{w.document.querySelectorAll('.flower-butterfly.is-visible').forEach(image=>{void w.getComputedStyle(image).opacity;image.getAnimations().forEach(animation=>animation.finish());});},3700);
+};
+</script>

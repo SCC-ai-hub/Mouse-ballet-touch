@@ -1,0 +1,37 @@
+@import url('first-frame.css?v=uniform-scale-2');
+.rehearsal-art{position:absolute;inset:0 auto auto 0;width:100%;height:auto;pointer-events:none;user-select:none}
+.rehearsal .adult-panel{padding-top:4%;gap:2%}
+.rehearsal .adult-copy{font-size:24.96px;line-height:1.45;overflow:hidden}
+.rehearsal .adult-copy p{line-height:1.45}
+.rehearsal .adult-copy h1,.rehearsal .adult-copy h2{font:400 1.65em/1.1 Georgia,serif;margin:0 0 .6em}
+.rehearsal .adult-block+.adult-block{margin-top:1.2em;padding-top:1.2em;border-top:1px solid #c9bfb7}
+.rehearsal .reading-tools{justify-content:space-between}
+.flower-symbol{position:absolute;width:60%;height:51%;left:20%;bottom:8%;object-fit:contain;filter:drop-shadow(0 2px 2px #16091c50);image-rendering:auto;transition:opacity .2s}
+.flower-target{position:absolute;background:transparent;border:0;border-radius:32%;padding:0;min-width:44px;min-height:44px}
+/* Coordinates follow the square artwork; its height is 103.64% of the cropped panel. */
+.flower-target[data-color=blue]{left:61.7%;top:42.7%;width:7.6%;height:6.7%}
+.flower-target[data-color=red]{left:71.1%;top:40.1%;width:14.5%;height:10.4%}
+.flower-target[data-color=purple]{left:84.4%;top:61.5%;width:15.6%;height:11.2%}
+.flower-butterfly{position:absolute;height:auto;opacity:0;pointer-events:none;user-select:none;transition:opacity 1s ease-in-out}
+.flower-butterfly.is-visible{opacity:1}
+.butterfly--blue{left:60.5%;top:39.9%;width:10%}
+.butterfly--red{left:70.3%;top:40%;width:18%}
+.butterfly--purple{left:81.9%;top:53.8%;width:20%}
+.puzzle-tile.accepted .flower-symbol{opacity:.55}
+
+.rehearsal .question{top:3%;height:39%}
+.rehearsal .completed .flower-symbol{opacity:.65}
+.rehearsal .completed .invitation-hand,.rehearsal .completed .touch-ripple{display:none}
+.status-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(prefers-reduced-motion:reduce){.flower-target,.flower-symbol,.flower-butterfly{transition:none}.puzzle-tile.nudge{animation:none}}
+
+/* Both controls use one geometric axis, independent of decorative contents. */
+.rehearsal .illustration{--control-axis:12.9%}
+.rehearsal .morning-clock,.rehearsal .puzzle-tile{left:var(--control-axis);transform:translateX(-50%)}
+.rehearsal .collected{left:23%;right:auto;top:auto;bottom:4%;padding:0;background:transparent;border-radius:0;font:400 24.96px/1 Arial,sans-serif;color:#f6efdf;text-shadow:0 1px 3px #30202b,0 0 5px #30202b}
+.rehearsal .wrong-mark{display:none;position:absolute;inset:12%;width:76%;height:76%;stroke:#fa5757;stroke-width:11;stroke-linecap:round;fill:none}
+.rehearsal .is-wrong .wrong-mark{display:block}
+.rehearsal .is-wrong .question,.rehearsal .is-wrong .flower-symbol{visibility:hidden}
+.rehearsal .invitation-hand,.rehearsal .touch-ripple{display:none;animation-duration:4s}
+.rehearsal .idle-invitation:not(.completed):not(.is-wrong) .invitation-hand,.rehearsal .idle-invitation:not(.completed):not(.is-wrong) .touch-ripple{display:block}

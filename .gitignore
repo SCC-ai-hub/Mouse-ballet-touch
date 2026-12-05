@@ -1,0 +1,6 @@
+/SOURCE/
+/archive/
+/tmp/
+/.cursor/
+**/__pycache__/
+*.pyc

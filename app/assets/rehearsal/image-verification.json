@@ -1,0 +1,16 @@
+{
+  "size": [
+    1254,
+    1254
+  ],
+  "changed_pixels": 1270,
+  "changed_pixels_outside_mask": 0,
+  "mask_bounds": [
+    780,
+    528,
+    841,
+    580
+  ],
+  "generated_yellow_hue": 0.12338338172133699,
+  "source_preserved_byte_for_byte": true
+}

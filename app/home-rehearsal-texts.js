@@ -1,0 +1,4 @@
+const HOME_TEXTS = {
+  "en": "The little rat leaves the theatre and squints in the sunlight: she rarely sees the real sun. Her world is a stage set – an oil-painted sun, gas-lit stars, cardboard forests, and palaces made of canvas. She knows real trees so poorly that, according to Gautier, she ‘could not tell an oak from a beetroot’. At home, the rat rehearses her part and eats only a little, because she will have to dance again in the evening.",
+  "fr": "Le petit rat sort du théâtre et cligne des yeux : il n’aperçoit que bien rarement le soleil. Il est entouré d’une fausse nature : soleil d’huile, étoiles de gaz, forêts de carton découpé, palais de toile à torchon. Il connaît si mal les arbres qu’il ne distinguerait pas « un chêne d’une betterave ». Arrivé chez lui, il repasse son rôle, puis dîne très, très légèrement, car il doit danser le soir."
+};

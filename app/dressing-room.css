@@ -1,0 +1,30 @@
+.dressing-art{position:absolute;inset:0 auto auto 0;width:100%;aspect-ratio:1;pointer-events:none}
+.dressing-unready{mask-size:100% 100%;opacity:1;transition:opacity .55s ease-in-out}
+.dressing-unready.dressed{opacity:0}
+.dressing-item{position:absolute;padding:0;border:0;background:transparent;pointer-events:auto;min-width:44px;min-height:44px;transition:opacity .45s ease-in-out;touch-action:manipulation}
+.dressing-item img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(1px 3px 2px #32180b65)}
+.dressing-item[data-item=shoes]{left:2.5%;top:75.3%;width:15%;height:15%;transform:perspective(500px) rotateX(52deg) rotateZ(-20deg)}
+/* The skirt is in front of the chair: hide the hanging ends along its upper edge.
+   Clip the hit region too, so touching the skirt cannot collect an invisible tail. */
+.dressing-item[data-item=sash]{left:43.1%;top:59.4%;width:6%;height:18%;clip-path:polygon(0 0,100% 0,100% 66%,80% 60%,50% 55%,0 51%)}
+.dressing-item[data-item=ribbon]{left:1%;top:58.025%;width:15%;height:8.25%;isolation:isolate}
+.dressing-item[data-item=ribbon]:before{content:'';position:absolute;left:-8%;top:33%;width:116%;height:40%;background:radial-gradient(ellipse,#1c0c0ab3 0%,#1c0c0a55 40%,transparent 73%);filter:blur(12px);pointer-events:none}
+.dressing-item[data-item=ribbon] img{position:relative;transform:perspective(500px) rotateX(35deg) rotateZ(8deg);filter:none}
+.dressing-item.found{opacity:0;pointer-events:none}
+/* Restore the original front table leg above the slippers, including its foot.
+   Its clipped hit surface prevents collecting shoes through the wooden leg. */
+.dressing-table-leg{clip-path:polygon(10.45% 71.9%,12.12% 71.9%,13.08% 73.2%,12.28% 74.4%,12.04% 87.24%,12.76% 87.72%,12.68% 88.44%,12.28% 88.84%,12.52% 89.87%,12.04% 90.43%,10.84% 90.67%,10.05% 90.19%,10.21% 88.84%,9.81% 88.28%,10.13% 87.48%,10.37% 74.32%,9.41% 73.84%,9.41% 73.13%);pointer-events:auto}
+/* Keep the left vanity and slippers clear. */
+.dressing-scene .puzzle-tile{left:auto;right:4.5%;bottom:4%;z-index:5}
+.dressing-scene .question{height:28%;font-size:57.6px}
+.dressing-sample{position:absolute;left:8%;bottom:4%;width:84%;height:67%;object-fit:contain;pointer-events:none}
+.dressing-scene .invitation-hand{left:68%;top:65%}
+.dressing-scene .touch-ripple{left:76%;top:64%}
+.dressing-wrong-mark{display:none;position:absolute;inset:15%;width:70%;height:70%;fill:none;stroke:#ff636e;stroke-width:11;stroke-linecap:round;pointer-events:none}
+.dressing-scene .is-wrong>:not(.dressing-wrong-mark){visibility:hidden}
+.dressing-scene .is-wrong .dressing-wrong-mark{display:block}
+.dressing-scene .completed .dressing-sample,.dressing-scene .completed .invitation-hand,.dressing-scene .completed .touch-ripple{display:none}
+.dressing-scene .completed .question{height:100%;display:grid;place-items:center;font-size:95px}
+.dressing-copy{display:flex;flex-direction:column;justify-content:center}
+.dressing-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){.dressing-unready,.dressing-item{transition:none}}
