@@ -39,10 +39,12 @@ with sync_playwright() as pw:
  def language(lang):
   page.locator(f'[data-language={lang}],[data-lang={lang}]').first.click();wait()
  def fits():return run("(()=>{let a=document.querySelector('.adult-copy');return a.scrollHeight<=a.clientHeight&&a.scrollWidth<=a.clientWidth})()")
+ def ready(target, stage):
+  page.wait_for_url('**/'+target+'?day=1')
+  page.wait_for_function("stage => !document.documentElement.classList.contains('scene-loading') && document.querySelector('.day-progress')?.textContent === stage", arg=f'{stage} / 6')
  for i,c in enumerate(configs):
   page.goto(BASE+c['file']+'?day=1')
-  page.wait_for_function("document.querySelector('.day-progress')&&[...document.images].every(i=>i.complete&&i.naturalWidth)")
-  wait(150)
+  ready(c['file'],i+1)
   assert page.locator('.day-progress').inner_text()==f'{i+1} / 6'
   assert page.locator('.day-next').is_hidden()
   for lang in ['fr','en']:
@@ -93,15 +95,40 @@ with sync_playwright() as pw:
    assert page.locator('.day-home svg').count()==1
   page.locator('.day-next').click()
   expected=configs[(i+1)%6]['file']
-  page.wait_for_url('**/'+expected+'?day=1')
-  page.wait_for_function("document.querySelector('.day-progress')")
+  ready(expected,(i+1)%6+1)
   assert page.locator('.adult-copy').get_attribute('lang')=='en','language retained across route'
   results.append(c['file']+': PASS')
   print(results[-1],flush=True)
  assert not errors,errors
  # Entry point starts the same route; no old two-scene implementation.
- page.goto(BASE+'day.html');page.wait_for_url('**/index.html?day=1')
+ page.goto(BASE+'day.html');ready('index.html',1)
  assert page.locator('.day-progress').inner_text()=='1 / 6'
+ # The house must interrupt an action in every scene and preserve the language.
+ for c in configs:
+  page.goto(BASE+c['file']+'?day=1');ready(c['file'],configs.index(c)+1)
+  language('en')
+  assert run(c['correct'][0]) is True
+  assert run(c['busy']) is True
+  # Dispatch immediately, before Playwright's stability wait can outlast the action.
+  with page.expect_navigation(wait_until='domcontentloaded'):
+   page.locator('.day-home-control').dispatch_event('click')
+  ready('index.html',1)
+  assert run('foundSlippers.size')==0
+  assert page.locator('.adult-copy').get_attribute('lang')=='en'
+ print('PASS: house interrupts actions in all six scenes and preserves language',flush=True)
+ # A real document navigation must also occur on the three-minute idle deadline.
+ page.goto(BASE+'dance-lesson.html?day=1');ready('dance-lesson.html',2)
+ page.clock.install()
+ page.locator('.adult-copy').click()
+ page.clock.fast_forward(179999)
+ assert page.url.endswith('/dance-lesson.html?day=1'),'no early idle return'
+ with page.expect_navigation(wait_until='domcontentloaded'):
+  page.clock.fast_forward(1)
+ ready('index.html',1)
+ assert run('foundSlippers.size')==0
+ assert page.locator('.adult-copy').get_attribute('lang')=='en'
+ page.clock.resume()
+ print('PASS: three-minute idle deadline returns to a ready morning',flush=True)
  # Deterministic idle checks with the browser clock, separate from real-time transitions.
  for c in configs[1:]:
   idle=browser.new_page(viewport={'width':1920,'height':1080})
@@ -123,6 +150,7 @@ with sync_playwright() as pw:
   assert idle.locator('.puzzle-tile').evaluate("e=>e.classList.contains('day-idle')")
   idle.close()
  print('PASS: idle hand after 15 seconds, input restarts timer, no answer reveal on scenes 2–6',flush=True)
+ assert not errors,errors
  browser.close()
 server.shutdown()
 (OUT/'results.json').write_text(json.dumps({'viewport':[1920,1080],'scenes':results,'pageErrors':errors},ensure_ascii=False,indent=2),encoding='utf-8')
