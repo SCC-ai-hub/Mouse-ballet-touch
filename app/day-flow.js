@@ -7,11 +7,21 @@
  // Lay out every scene in the same 1920x1080 design coordinates. Scale the
  // complete composition once, including pixel-sized borders, type and controls.
  function fitSceneToViewport(){
-  document.documentElement.style.setProperty('--clock-scene-scale',String(Math.min(window.innerWidth/1920,window.innerHeight/1080)));
+  const root=document.documentElement,visible=window.visualViewport;
+  // Mobile innerWidth can include overflow from the unscaled 1920px canvas.
+  // Use the layout viewport and the visible area, never the canvas's overflow.
+  const width=Math.min(root.clientWidth||window.innerWidth,visible?.width||Infinity);
+  const height=Math.min(root.clientHeight||window.innerHeight,visible?.height||Infinity);
+  root.style.setProperty('--clock-viewport-width',`${width}px`);
+  root.style.setProperty('--clock-viewport-height',`${height}px`);
+  root.style.setProperty('--clock-viewport-left',`${visible?.offsetLeft||0}px`);
+  root.style.setProperty('--clock-viewport-top',`${visible?.offsetTop||0}px`);
+  root.style.setProperty('--clock-scene-scale',String(Math.min(width/1920,height/1080)));
  }
  fitSceneToViewport();
  window.addEventListener('resize',fitSceneToViewport);
  window.visualViewport?.addEventListener('resize',fitSceneToViewport);
+ window.visualViewport?.addEventListener('scroll',fitSceneToViewport);
  const inDay=new URLSearchParams(location.search).get('day')==='1';
  const app=document.querySelector('#app');
  let idleTimer,observedScene,navigationToken=0,navigating=false;
