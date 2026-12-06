@@ -45,7 +45,7 @@ function fixture(){
  f.setFail(false);
  f.online();await pending;
  assert.equal(f.fetched.length,2,'failed prefetch can be retried');
- for(const pose of ['purple','white','three','four'])assert(f.loaded.some(url=>url.includes(`dance-source-${pose}-v6.svg`)));
+ for(const pose of ['purple','white','three','four'])assert(f.loaded.some(url=>url.includes(`dance-source-${pose}-v${pose==='three'?7:6}.svg`)));
  const calls=f.fetched.length;
  await f.window.ClockSceneLoader.preload('dance-lesson.html?day=1');
  assert.equal(f.fetched.length,calls,'successful prefetch is retained');

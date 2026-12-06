@@ -38,7 +38,7 @@ function setLanguage(language){
 }
 function updateSample(){
  const id=rounds[round],sample=host.querySelector('.pose-symbol');
- sample.src=`assets/dance-source-${id}-v6.svg`;
+ sample.src=`assets/dance-source-${id}-v${id==='three'?7:6}.svg`;
  sample.alt=({purple:'Образец: руки в стороны, одна нога отведена',white:'Образец: руки овалом над головой, ноги вместе',three:'Образец: одна рука поднята, ноги скрещены',four:'Образец: руки округло внизу, одна нога отведена'})[id];
  host.querySelector('.collected').textContent=`${round+1} / ${rounds.length}`;
 }

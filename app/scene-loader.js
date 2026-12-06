@@ -10,7 +10,7 @@
  const common=['touch-hand.svg'];
  const images={
   'index.html':['scene-3.jpg','morning-search-v1.png','morning-shrug-v2.png','morning-ready-v1.png'],
-  'dance-lesson.html':['scene-0.jpg','dance-poses-v1.png','dance-fourth-pose-v1.png',...['purple','white','three','four'].map(x=>`dance-source-${x}-v6.svg`)],
+  'dance-lesson.html':['scene-0.jpg','dance-poses-v1.png','dance-fourth-pose-v1.png',...['purple','white','three','four'].map(x=>`dance-source-${x}-v${x==='three'?7:6}.svg`)],
   'rehearsal.html':['rehearsal/scene-4-original.jpg','rehearsal/cornflower-petals-overlay-v1.png',...['gold','lemon','teal'].map(x=>`rehearsal/butterfly-${x}-v1.png`),...['red','purple','blue','yellow'].map(x=>`rehearsal/hint-${x}-v1.svg`)],
   'home-rehearsal.html':['scene-5.jpg','home-rehearsal/room-clean-v1.png',...['idle-v2','side','oval','cross'].map(x=>`home-rehearsal/pose-${x}.png`)],
   'dressing-room.html':['scene-1.jpg',...['initial-edit-v1','shoes','sash-draped-v2','ribbon'].map(x=>`dressing-room/${x}.png`)],

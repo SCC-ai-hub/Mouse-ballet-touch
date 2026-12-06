@@ -28,14 +28,14 @@ for(let a=0;a<4;a++)for(let b=0;b<3;b++)for(let c=0;c<2;c++){
  assert.equal(new Set(order).size,2,'Two different pupils per game');
  for(let index=0;index<2;index++){
   const id=order[index],wrong=order[(index+1)%2];
-  assert.equal(element('.pose-symbol').src,`assets/dance-source-${id}-v6.svg`);
+  assert.equal(element('.pose-symbol').src,`assets/dance-source-${id}-v${id==='three'?7:6}.svg`);
   assert.equal(element('.collected').textContent,`${index+1} / 2`);
   assert.equal(run(`chooseMouse('${wrong}')`),false);
   assert.ok(element('.puzzle-tile').classList.contains('is-wrong'));
   assert.equal(run('round'),index);
   tick(1000);
   assert.ok(!element('.puzzle-tile').classList.contains('is-wrong'));
-  assert.equal(element('.pose-symbol').src,`assets/dance-source-${id}-v6.svg`);
+  assert.equal(element('.pose-symbol').src,`assets/dance-source-${id}-v${id==='three'?7:6}.svg`);
   run(`chooseMouse('${wrong}')`);run(`chooseMouse('${wrong}')`);
   assert.equal([...timers.values()].filter(t=>t.delay===1000).length,1);
   assert.ok(![...timers.values()].some(t=>t.delay===15000),'Scene never reveals the answer on idle');
