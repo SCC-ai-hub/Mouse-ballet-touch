@@ -62,10 +62,19 @@ function fixture(){
  const timedJob=timed.window.ClockSceneLoader.preload('dance-lesson.html?day=1');
  await tick();timed.setFail(false);await timedJob;
  assert.equal(timed.fetched.length,2,'retry timer recovers without an online event or a click');
- for(const type of ['contextmenu','selectstart','dragstart','gesturestart','auxclick']){
+ for(const type of ['contextmenu','selectstart','dragstart','auxclick']){
   let blocked=false;f.handlers[type][0]({preventDefault(){blocked=true;}});assert(blocked,type);
  }
  let blocked=false;f.handlers.keydown[0]({key:'Enter',preventDefault(){blocked=true;}});assert(!blocked,'keyboard activation remains available');
  f.handlers.keydown[0]({key:'F10',shiftKey:true,preventDefault(){blocked=true;}});assert(blocked,'keyboard context menu is blocked');
+ for(const type of ['gesturestart','touchmove','wheel']){
+  let prevented=false;
+  for(const handler of f.handlers[type]||[])handler({ctrlKey:true,touches:[{},{}],preventDefault(){prevented=true;}});
+  assert(!prevented,type+' allows browser zoom');
+ }
+ for(const key of ['+','=','-','0']){
+  let prevented=false;f.handlers.keydown[0]({key,ctrlKey:true,preventDefault(){prevented=true;}});
+  assert(!prevented,'browser zoom shortcut '+key+' is available');
+ }
  console.log('PASS: decode barrier, automatic image/fetch recovery, reconnect and timer retries, cached-error bypass, no retry button, deduplication and kiosk controls.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

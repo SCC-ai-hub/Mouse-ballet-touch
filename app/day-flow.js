@@ -10,12 +10,15 @@
   const root=document.documentElement,visible=window.visualViewport;
   // Mobile innerWidth can include overflow from the unscaled 1920px canvas.
   // Use the layout viewport and the visible area, never the canvas's overflow.
-  const width=Math.min(root.clientWidth||window.innerWidth,visible?.width||Infinity);
-  const height=Math.min(root.clientHeight||window.innerHeight,visible?.height||Infinity);
+  // Pinch changes visualViewport's CSS dimensions. Convert them back to the
+  // unzoomed size so fitting never cancels the user's zoom or follows their pan.
+  const zoom=visible?.scale||1;
+  const width=Math.min(root.clientWidth||window.innerWidth,visible?visible.width*zoom:Infinity);
+  const height=Math.min(root.clientHeight||window.innerHeight,visible?visible.height*zoom:Infinity);
   root.style.setProperty('--clock-viewport-width',`${width}px`);
   root.style.setProperty('--clock-viewport-height',`${height}px`);
-  root.style.setProperty('--clock-viewport-left',`${visible?.offsetLeft||0}px`);
-  root.style.setProperty('--clock-viewport-top',`${visible?.offsetTop||0}px`);
+  root.style.setProperty('--clock-viewport-left','0px');
+  root.style.setProperty('--clock-viewport-top','0px');
   root.style.setProperty('--clock-scene-scale',String(Math.min(width/1920,height/1080)));
  }
  fitSceneToViewport();

@@ -34,7 +34,8 @@ with sync_playwright() as pw:
           const r=document.querySelector('.review-screen,.screen').getBoundingClientRect(),v=visualViewport;
           return r.width>0 && r.left>=v.offsetLeft-.5 && r.top>=v.offsetTop-.5 &&
             r.right<=v.offsetLeft+v.width+.5 && r.bottom<=v.offsetTop+v.height+.5 &&
-            Math.abs(r.width/r.height-16/9)<.001;
+            Math.abs(r.width/r.height-16/9)<.001 &&
+            document.documentElement.scrollWidth<=document.documentElement.clientWidth;
         }""")
         assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
     def lang(value):

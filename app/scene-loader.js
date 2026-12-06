@@ -105,12 +105,11 @@
  }
  window.ClockSceneLoader=Object.freeze({preload});
  document.addEventListener('DOMContentLoaded',showWhenReady,{once:true});
- // Page-level kiosk controls. OS/browser-shell restrictions require kiosk setup.
- for(const type of ['contextmenu','selectstart','dragstart','gesturestart','auxclick'])document.addEventListener(type,event=>event.preventDefault(),{capture:true,passive:false});
- document.addEventListener('wheel',event=>{if(event.ctrlKey)event.preventDefault();},{passive:false});
- document.addEventListener('touchmove',event=>{if(event.touches.length>1)event.preventDefault();},{passive:false});
+ // Online preview allows native pinch/pan and browser zoom. Exhibition gesture
+ // restrictions will be configured separately when preparing the kiosk version.
+ for(const type of ['contextmenu','selectstart','dragstart','auxclick'])document.addEventListener(type,event=>event.preventDefault(),{capture:true,passive:false});
  document.addEventListener('keydown',event=>{
   const key=event.key.toLowerCase(),modifier=event.ctrlKey||event.metaKey;
-  if(key==='contextmenu'||(event.shiftKey&&key==='f10')||key==='f12'||(modifier&&['+','=','-','0','p','s','u'].includes(key))||(modifier&&event.shiftKey&&['i','j','c'].includes(key)))event.preventDefault();
+  if(key==='contextmenu'||(event.shiftKey&&key==='f10')||key==='f12'||(modifier&&['p','s','u'].includes(key))||(modifier&&event.shiftKey&&['i','j','c'].includes(key)))event.preventDefault();
  },true);
 })();
